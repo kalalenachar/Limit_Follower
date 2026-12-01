@@ -131,14 +131,15 @@
 
   function formatInputPreview(ms, includeDays = false) {
     if (ms <= 0) return includeDays ? "0d 0h" : "0h 0m";
-    const totalMinutes = Math.ceil(ms / MS_PER_MINUTE);
-    const days = Math.floor(totalMinutes / (24 * 60));
-    const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
-    const minutes = totalMinutes % 60;
-
-    if (includeDays || days > 0) {
-      return minutes > 0 ? `${days}d ${hours}h ${minutes}m` : `${days}d ${hours}h`;
+    if (includeDays) {
+      const totalHours = Math.ceil(ms / MS_PER_HOUR);
+      const days = Math.floor(totalHours / 24);
+      const hours = totalHours % 24;
+      return `${days}d ${hours}h`;
     }
+    const totalMinutes = Math.ceil(ms / MS_PER_MINUTE);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
     return `${hours}h ${minutes}m`;
   }
 
@@ -443,8 +444,8 @@
 
     clearDurationErrors();
     editModal.classList.remove("hidden");
-    editFivePctInput.focus();
-    editFivePctInput.select();
+    editWeeklyPctInput.focus();
+    editWeeklyPctInput.select();
   }
 
   function closeEditModal() {
