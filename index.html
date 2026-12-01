@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Limit Follower — Account Usage Ranker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-title">
+        <h1>Limit Follower</h1>
+        <p class="subtitle">Live 5-hour &amp; weekly quota tracker and priority ranker for 7 accounts</p>
+      </div>
+      <div class="header-actions">
+        <div class="formula-pill"
+          title="Priority Score = (Weekly Left % / Days Left until Weekly Reset) * (5-Hour Left % / 100)">
+          <span>Score = (Weekly% / Days Left) &times; (5h% / 100)</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="card ranking-section" aria-labelledby="ranking-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="ranking-heading">Live Priority Ranking</h2>
+            <p class="section-note">Auto-sorted every second by highest Priority Score. Click the pencil icon on any row
+              to update its limits.</p>
+          </div>
+          <div class="header-badges">
+            <span id="sync-status" class="sync-badge sync-local">Local Only</span>
+            <div class="live-indicator">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>Live</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Account Name</th>
+                <th class="num-col">Priority Score</th>
+                <th class="num-col">Burn Rate (%/Day)</th>
+                <th>5h Countdown</th>
+                <th>Weekly Countdown</th>
+                <th class="action-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody">
+              <!-- Populated by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Account Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Update Account Limits</h2>
+        <button id="modal-close-btn" type="button" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="edit-form" class="modal-form" novalidate>
+        <div class="form-row">
+          <div class="field-group">
+            <label for="edit-five-pct">5-Hour Left (%)</label>
+            <input id="edit-five-pct" class="mono-input" type="number" min="0" max="100" step="1" required />
+          </div>
+
+          <div class="field-group">
+            <label for="edit-five-reset">5h Resets In</label>
+            <input id="edit-five-reset" class="mono-input" type="text" placeholder="e.g. 4h 30m" />
+            <span class="field-hint" id="edit-five-hint"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label for="edit-weekly-pct">Weekly Left (%)</label>
+            <input id="edit-weekly-pct" class="mono-input" type="number" min="0" max="100" step="1" required />
+          </div>
+
+          <div class="field-group">
+            <label for="edit-weekly-reset">Weekly Resets In</label>
+            <input id="edit-weekly-reset" class="mono-input" type="text" placeholder="e.g. 6d 23h" />
+            <span class="field-hint" id="edit-weekly-hint"></span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="modal-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Use Now Modal (CGT / KMN) -->
+  <div id="use-now-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="use-now-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 id="use-now-title">Start Using Account</h2>
+        <button id="use-now-close-btn" type="button" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="use-now-form" class="modal-form">
+        <p class="modal-subtitle">Select who is using this account. Timers will continue running in real time.</p>
+
+        <div class="user-toggle-group" role="radiogroup" aria-label="Select user">
+          <button type="button" class="user-toggle-btn active" data-user="CGT" aria-pressed="true">CGT</button>
+          <button type="button" class="user-toggle-btn" data-user="KMN" aria-pressed="false">KMN</button>
+        </div>
+
+        <div class="modal-actions">
+          <button id="use-now-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Use Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
