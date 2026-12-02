@@ -112,21 +112,20 @@
 
   function formatCountdown(ms, includeDays = false) {
     if (ms <= 0) {
-      return includeDays ? "0d 00h 00m 00s" : "0h 00m 00s";
+      return includeDays ? "0d 00h 00m" : "0h 00m";
     }
 
-    const totalSeconds = Math.floor(ms / 1000);
-    const days = Math.floor(totalSeconds / 86400);
-    const hours = Math.floor((totalSeconds % 86400) / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
+    const totalMinutes = Math.ceil(ms / MS_PER_MINUTE);
+    const days = Math.floor(totalMinutes / (24 * 60));
+    const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+    const minutes = totalMinutes % 60;
 
     const pad = (n) => String(n).padStart(2, "0");
 
     if (includeDays || days > 0) {
-      return `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+      return `${days}d ${pad(hours)}h ${pad(minutes)}m`;
     }
-    return `${hours}h ${pad(minutes)}m ${pad(seconds)}s`;
+    return `${hours}h ${pad(minutes)}m`;
   }
 
   function formatInputPreview(ms, includeDays = false) {
@@ -625,5 +624,5 @@
 
   initFirebaseSync();
   renderRankingTable();
-  setInterval(renderRankingTable, 1000);
+  setInterval(renderRankingTable, 10000);
 })();
