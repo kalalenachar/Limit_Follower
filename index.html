@@ -28,8 +28,7 @@
         <div class="section-header">
           <div>
             <h2 id="ranking-heading">Live Priority Ranking</h2>
-            <p class="section-note">Auto-sorted by highest Priority Score. Click the pencil icon on any row
-              to update its limits.</p>
+            <p class="section-note">Auto-sorted by Priority Score by default. Click any column header to sort, or the pencil icon to update its limits.</p>
           </div>
           <div class="header-badges">
             <span id="sync-status" class="sync-badge sync-local">Local Only</span>
@@ -44,12 +43,36 @@
           <table class="ranking-table">
             <thead>
               <tr>
-                <th>Rank</th>
-                <th>Account Name</th>
-                <th class="num-col">Priority Score</th>
-                <th class="num-col">Burn Rate (%/Day)</th>
-                <th>5h Countdown</th>
-                <th>Weekly Countdown</th>
+                <th data-sort-key="rank" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort-key="rank">
+                    <span>Rank</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th data-sort-key="name" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort-key="name">
+                    <span>Account Name</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="num-col" data-sort-key="priorityScore" aria-sort="descending">
+                  <button type="button" class="sort-btn" data-sort-key="priorityScore">
+                    <span>Priority Score</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="num-col" data-sort-key="burnRate" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort-key="burnRate">
+                    <span>Burn Rate (%/Day)</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th data-sort-key="fiveHour" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort-key="fiveHour">
+                    <span>5h Countdown</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th data-sort-key="weekly" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort-key="weekly">
+                    <span>Weekly Countdown</span><span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
                 <th class="action-col">Actions</th>
               </tr>
             </thead>

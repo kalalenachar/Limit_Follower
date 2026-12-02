@@ -37,8 +37,38 @@
     </svg>
   `;
 
+  const SORT_NONE_SVG = `
+    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3.5 4.5 6 2l2.5 2.5"></path>
+      <path d="M3.5 7.5 6 10l2.5-2.5"></path>
+    </svg>
+  `;
+
+  const SORT_ASC_SVG = `
+    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 7.5 6 4.5l3 3"></path>
+    </svg>
+  `;
+
+  const SORT_DESC_SVG = `
+    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 4.5 6 7.5l3-3"></path>
+    </svg>
+  `;
+
+  const DEFAULT_SORT_DIR = {
+    rank: "asc",
+    name: "asc",
+    priorityScore: "desc",
+    burnRate: "desc",
+    fiveHour: "asc",
+    weekly: "asc"
+  };
+
   const rankingTbody = document.getElementById("ranking-tbody");
   const syncStatusEl = document.getElementById("sync-status");
+  const sortableHeaders = Array.from(document.querySelectorAll(".ranking-table th[data-sort-key]"));
+  const sortButtons = Array.from(document.querySelectorAll(".sort-btn[data-sort-key]"));
 
   const editModal = document.getElementById("edit-modal");
   const editForm = document.getElementById("edit-form");
@@ -67,6 +97,8 @@
     : "CGT";
   let fiveHourTimerDirty = false;
   let weeklyTimerDirty = false;
+  let sortKey = "priorityScore";
+  let sortDir = "desc";
 
   /**
    * Parse human-friendly duration strings such as:
@@ -338,6 +370,52 @@
     }
   }
 
+  function compareAccountsForSort(a, b, key, dir) {
+    const factor = dir === "asc" ? 1 : -1;
+    let diff = 0;
+
+    switch (key) {
+      case "rank":
+        diff = a.priorityRank - b.priorityRank;
+        break;
+      case "name":
+        diff = (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" });
+        break;
+      case "priorityScore":
+        diff = a.priorityScore - b.priorityScore;
+        break;
+      case "burnRate":
+        diff = a.burnRate - b.burnRate;
+        break;
+      case "fiveHour":
+        diff = a.fiveHourRemainingMs - b.fiveHourRemainingMs;
+        break;
+      case "weekly":
+        diff = a.weeklyRemainingMs - b.weeklyRemainingMs;
+        break;
+      default:
+        diff = a.priorityRank - b.priorityRank;
+        break;
+    }
+
+    if (diff !== 0) return diff * factor;
+    return a.priorityRank - b.priorityRank;
+  }
+
+  function updateSortHeaderUI() {
+    sortableHeaders.forEach((th) => {
+      const key = th.dataset.sortKey;
+      const iconEl = th.querySelector(".sort-icon");
+      if (key === sortKey) {
+        th.setAttribute("aria-sort", sortDir === "asc" ? "ascending" : "descending");
+        if (iconEl) iconEl.innerHTML = sortDir === "asc" ? SORT_ASC_SVG : SORT_DESC_SVG;
+      } else {
+        th.setAttribute("aria-sort", "none");
+        if (iconEl) iconEl.innerHTML = SORT_NONE_SVG;
+      }
+    });
+  }
+
   function renderRankingTable() {
     const now = Date.now();
     processAutoResets(now);
@@ -348,11 +426,14 @@
         if (b.weeklyLeft !== a.weeklyLeft) return b.weeklyLeft - a.weeklyLeft;
         if (b.fiveHourLeft !== a.fiveHourLeft) return b.fiveHourLeft - a.fiveHourLeft;
         return a.id - b.id;
-      });
+      })
+      .map((acc, index) => ({ ...acc, priorityRank: index + 1 }));
 
-    rankingTbody.innerHTML = ranked
-      .map((acc, index) => {
-        const rank = index + 1;
+    const sortedRows = [...ranked].sort((a, b) => compareAccountsForSort(a, b, sortKey, sortDir));
+
+    rankingTbody.innerHTML = sortedRows
+      .map((acc) => {
+        const rank = acc.priorityRank;
         const isTop = rank === 1 && acc.priorityScore > 0 && !acc.isInUse;
         const isZero = acc.priorityScore <= 0 && !acc.isInUse;
         const rowClass = acc.isInUse
@@ -622,7 +703,23 @@
     }
   });
 
+  sortButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.sortKey;
+      if (!key || !(key in DEFAULT_SORT_DIR)) return;
+      if (sortKey === key) {
+        sortDir = sortDir === "asc" ? "desc" : "asc";
+      } else {
+        sortKey = key;
+        sortDir = DEFAULT_SORT_DIR[key];
+      }
+      updateSortHeaderUI();
+      renderRankingTable();
+    });
+  });
+
   initFirebaseSync();
+  updateSortHeaderUI();
   renderRankingTable();
   setInterval(renderRankingTable, 10000);
 })();

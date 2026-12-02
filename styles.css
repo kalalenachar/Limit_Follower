@@ -245,6 +245,61 @@ body {
   white-space: nowrap;
 }
 
+.sort-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.ranking-table th.num-col .sort-btn {
+  justify-content: flex-end;
+}
+
+.sort-btn:hover {
+  color: var(--text);
+}
+
+.sort-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.ranking-table th[aria-sort="ascending"] .sort-btn,
+.ranking-table th[aria-sort="descending"] .sort-btn {
+  color: var(--accent);
+}
+
+.sort-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+.sort-btn:hover .sort-icon {
+  opacity: 0.8;
+}
+
+.ranking-table th[aria-sort="ascending"] .sort-icon,
+.ranking-table th[aria-sort="descending"] .sort-icon {
+  opacity: 1;
+}
+
 .ranking-table td {
   padding: clamp(6px, 1.05vh, 11px) 12px;
   border-bottom: 1px solid rgba(38, 50, 72, 0.65);
